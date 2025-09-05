@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>しひみら えつ のつむ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sriracha&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Sriracha', cursive;
+            background-color: #F3EFE0;
+            color: #4A4A4A;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px;
+            background-color: #E2DBD0;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        .border-area {
+            display: flex;
+            position: relative;
+            min-height: 600px;
+            overflow: hidden;
+        }
+
+        .freedom-land, .scammer-land {
+            flex: 1;
+            padding: 20px;
+            position: relative;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .freedom-land {
+            background-color: #FF0000;
+            background-image: linear-gradient(to top, rgba(0,0,0,0.1), rgba(0,0,0,0.1)), url('https://placehold.co/1200x800/8B0000/FFFFFF?text=Freedom+Land');
+        }
+
+        .scammer-land {
+            background-color: #000000;
+            background-image: linear-gradient(to top, rgba(0,0,0,0.1), rgba(0,0,0,0.1)), url('https://placehold.co/1200x800/000000/FFFFFF?text=Scammer+Land');
+        }
+
+        .border-wall {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 5px;
+            background-color: #000;
+            z-index: 10;
+        }
+
+        .wall-container {
+            position: absolute;
+            top: 0;
+            left: calc(50% - 100px);
+            width: 200px;
+            min-height: 100%;
+            display: flex;
+            flex-direction: column-reverse;
+            gap: 2px;
+            z-index: 20;
+            background: rgba(0,0,0,0.2);
+            padding: 5px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+            border-top: 10px solid #7F654F;
+            border-bottom: 10px solid #7F654F;
+        }
+
+        .brick {
+            background-color: #A0522D;
+            border: 2px solid #8B4513;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 5px;
+            color: #FFFFFF;
+            overflow: hidden;
+            word-wrap: break-word;
+            flex-grow: 1;
+            height: 80px;
+            box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2), inset 0 0 5px rgba(255, 255, 255, 0.2);
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .brick.red { background-color: #B83333; }
+        .brick.white { background-color: #F8F8F8; color: #4A4A4A; }
+        .brick.blue { background-color: #3333B8; }
+
+        .input-area {
+            background-color: #E2DBD0;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+        }
+
+        .color-selector button {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            transition: border-color 0.3s ease;
+        }
+        .color-selector button.selected {
+            border-color: #3B82F6;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+<div class="container">
+    <header class="header">
+        <h1 class="text-4xl font-bold">しひみら えつ のつむ</h1>
+        <p class="text-xl mt-2">กำแพงกันไอ้เหม็น</p>
+    </header>
+
+    <main class="mt-8">
+        <div class="border-area">
+            <div class="freedom-land flex-grow relative">
+                <div class="absolute inset-x-0 bottom-0 text-white text-center text-4xl font-bold pb-4">Freedom Land</div>
+            </div>
+            <div class="scammer-land flex-grow relative">
+                <div class="absolute inset-x-0 bottom-0 text-white text-center text-4xl font-bold pb-4">Scammer Land</div>
+            </div>
+            <div class="wall-container" id="wall-container">
+                <!-- Bricks will be dynamically added here -->
+            </div>
+        </div>
+        
+        <section class="input-area mt-8">
+            <h2 class="text-2xl font-bold mb-4">สร้างอิฐของคุณ</h2>
+            <div class="flex flex-col md:flex-row gap-4">
+                <textarea id="brick-message" class="flex-grow p-3 rounded-lg border-2 border-gray-300 focus:outline-none focus:border-green-500" placeholder="พิมพ์ข้อความสั้นๆ เช่น 'สันติภาพ' หรือ 'เพื่อนบ้านที่ดี'"></textarea>
+                
+                <div class="flex-shrink-0 flex flex-col items-center gap-2">
+                    <div class="color-selector flex gap-2">
+                        <button id="color-red" class="bg-red-600 selected" data-color="red"></button>
+                        <button id="color-white" class="bg-white" data-color="white"></button>
+                        <button id="color-blue" class="bg-blue-600" data-color="blue"></button>
+                    </div>
+                    <button id="add-brick-btn" class="bg-green-600 text-white font-bold py-3 px-6 rounded-lg shadow-md hover:bg-green-700 transition duration-300">
+                        สร้างอิฐของฉัน
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <footer class="text-center mt-12 text-sm text-gray-500">
+        <p>&copy; 2024 กำแพงกันไอ้เหม็น. สงวนลิขสิทธิ์.</p>
+    </footer>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const wallContainer = document.getElementById('wall-container');
+        const addBrickBtn = document.getElementById('add-brick-btn');
+        const brickMessageInput = document.getElementById('brick-message');
+        const colorSelector = document.querySelector('.color-selector');
+        let selectedColor = 'red';
+
+        // Load bricks from Local Storage
+        const loadBricks = () => {
+            const bricks = JSON.parse(localStorage.getItem('bricks')) || [];
+            bricks.forEach(brickData => {
+                createBrickElement(brickData.message, brickData.color);
+            });
+        };
+
+        const createBrickElement = (message, color) => {
+            const brick = document.createElement('div');
+            brick.className = 'brick ' + color;
+            brick.textContent = message;
+            wallContainer.appendChild(brick);
+        };
+
+        // Handle color selection
+        colorSelector.addEventListener('click', (e) => {
+            if (e.target.tagName === 'BUTTON') {
+                document.querySelectorAll('.color-selector button').forEach(btn => {
+                    btn.classList.remove('selected');
+                });
+                e.target.classList.add('selected');
+                selectedColor = e.target.dataset.color;
+            }
+        });
+
+        // Add brick on button click
+        addBrickBtn.addEventListener('click', () => {
+            const message = brickMessageInput.value.trim();
+            if (message === '') return;
+
+            const newBrick = { message, color: selectedColor };
+            
+            // Add new brick to the UI
+            createBrickElement(newBrick.message, newBrick.color);
+
+            // Save the new brick to local storage
+            const bricks = JSON.parse(localStorage.getItem('bricks')) || [];
+            bricks.push(newBrick);
+            localStorage.setItem('bricks', JSON.stringify(bricks));
+
+            // Clear the input field
+            brickMessageInput.value = '';
+        });
+
+        // Handle Enter key press
+        brickMessageInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                addBrickBtn.click();
+            }
+        });
+
+        loadBricks();
+    });
+</script>
+
+</body>
+</html>
